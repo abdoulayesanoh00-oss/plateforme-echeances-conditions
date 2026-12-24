@@ -4,8 +4,8 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background
 a{color:var(--navy)}
 header{background:var(--navy);color:#fff;display:flex;align-items:center;gap:24px;padding:0 24px;height:56px}
 header .brand{font-weight:bold;font-size:15px;white-space:nowrap}
-header nav{display:flex;gap:4px;flex-wrap:wrap}
-header nav a{color:#dbe9f1;text-decoration:none;padding:8px 10px;border-radius:6px}
+header nav{display:flex;gap:2px;flex-wrap:nowrap}
+header nav a{color:#dbe9f1;text-decoration:none;font-size:13px;white-space:nowrap;padding:6px 8px;border-radius:6px}
 header nav a:hover,header nav a.on{background:rgba(255,255,255,.14);color:#fff}
 header .who{margin-left:auto;font-size:12px;color:#cadce6;white-space:nowrap}
 header .who a{color:#fff}

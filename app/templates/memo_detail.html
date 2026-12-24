@@ -60,7 +60,9 @@
 
 <h2>Renouvellement</h2>
 {% for r in renewals %}<p><a href="/renouvellements/{{ r.id }}">Demande n°{{ r.id }}</a> <span class="tag {{ r.status.value }}">{{ r.status.value }}</span> – {{ r.created_at|d }}</p>{% endfor %}
-{% if m.status.value in ['EN_VIGUEUR','ECHU'] and user.role.value in ['RM','HEAD','ADMIN'] %}
+{% set open_r = renewals|selectattr('status.value','in',['PROPOSE','ANALYSE','VALIDE_HEAD','APPROUVE_DG','MAINTENANCE_SAISIE'])|list %}
+{% if open_r %}<p class="muted">Un renouvellement est en cours : suivez-le depuis la demande ci-dessus.</p>
+{% elif m.status.value in ['EN_VIGUEUR','ECHU'] and user.role.value in ['RM','HEAD','ADMIN'] %}
 <form class="panel" method="post" action="/memos/{{ m.id }}/renouveler">
   <p class="muted">Indiquer les valeurs proposées pour la nouvelle période (laisser vide pour retirer une rubrique).</p>
   <div class="grid">{% for c in m.conditions %}<div><label>{{ c.product.label }} (actuel {{ c.approved_value|val(c.product.unit) }})</label><input name="new_{{ c.id }}" value="{{ c.approved_value }}"></div>{% endfor %}
