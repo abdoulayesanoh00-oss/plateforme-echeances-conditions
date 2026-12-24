@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Échéancier des conditions particulières</h1>
+<form class="row panel" method="get">
+  <div><label>Statut</label><select name="status"><option value="">Tous</option>{% for s in statuses %}<option {{ 'selected' if s.value == status }}>{{ s.value }}</option>{% endfor %}</select></div>
+  <div><label>Segment</label><select name="segment"><option value="">Tous</option>{% for s in segments %}<option {{ 'selected' if s.value == segment }}>{{ s.value }}</option>{% endfor %}</select></div>
+  <div><label>Échéance dans (jours)</label><select name="horizon">{% for h in [0,15,30,60,90,180,365] %}<option value="{{ h }}" {{ 'selected' if h == horizon }}>{{ 'Tout' if h == 0 else h }}</option>{% endfor %}</select></div>
+  <button type="submit">Filtrer</button>
+  <a class="btn sec" href="/memos/export">Exporter en Excel</a>
+</form>
+<table>
+<tr><th>Échéance</th><th class="n">Jours</th><th>Client</th><th>Seg.</th><th>Référence</th><th>Conditions</th><th>Statut</th><th>PDF</th></tr>
+{% for m in memos %}{% set d = m.days_left(today) %}
+<tr><td>{{ m.expiry_date|d }}</td>
+<td class="n"><span class="days {{ 'late' if d <= 15 else 'soon' if d <= 30 }}">{{ d }}</span></td>
+<td><a href="/memos/{{ m.id }}">{{ m.client.name }}</a><div class="muted">{{ m.client.cust_no }}</div></td>
+<td>{{ m.client.segment.value }}</td><td>{{ m.reference }}</td>
+<td>{% for c in m.conditions %}<div>{{ c.product.label }} : <b>{{ c.approved_value|val(c.product.unit) }}</b> <span class="muted">(CG {{ c.product.general_value|val(c.product.unit) }})</span></div>{% endfor %}</td>
+<td><span class="tag {{ m.status.value }}">{{ m.status.value }}</span></td>
+<td>{{ 'oui' if m.pdf_path else '<b style="color:#c8382e">non</b>'|safe }}</td></tr>
+{% else %}<tr><td colspan="8" class="muted">Aucun mémo.</td></tr>{% endfor %}
+</table>
+{% endblock %}

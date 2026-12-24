@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Nouveau mémo – {{ c.name }} <span class="muted">{{ c.cust_no }}</span></h1>
+<form method="post" action="/memos" enctype="multipart/form-data">
+<input type="hidden" name="client_id" value="{{ c.id }}">
+<div class="panel"><h2 style="margin-top:0">Support d'approbation</h2>
+<div class="grid">
+  <div><label>Référence</label><input name="reference" required placeholder="EGN/CIB/047/2026"></div>
+  <div><label>Type</label><select name="doc_type"><option>MEMO</option><option>OFFRE</option><option>ADI</option></select></div>
+  <div><label>Date d'approbation</label><input type="date" name="approval_date" required></div>
+  <div><label>Date d'effet</label><input type="date" name="effective_date" required></div>
+  <div><label>Date d'échéance</label><input type="date" name="expiry_date" required></div>
+  <div><label>Approbateurs</label><input name="approvers" placeholder="RM ; Head CIB ; DG"></div>
+  <div><label>PDF signé</label><input type="file" name="pdf" accept="application/pdf"></div>
+</div></div>
+<div class="panel"><h2 style="margin-top:0">Engagement de domiciliation (si prévu)</h2>
+<div class="grid">
+  <div><label>Seuil (%)</label><input name="domiciliation_pct" placeholder="60"></div>
+  <div><label>Assiette</label><input name="domiciliation_base" placeholder="chiffre d'affaires annuel"></div>
+  <div style="grid-column:span 2"><label>Clause de renouvellement</label><input name="renewal_condition" placeholder="Renouvelable sous réserve de…"></div>
+</div></div>
+<div class="panel"><h2 style="margin-top:0">Conditions accordées</h2>
+<p class="muted">Taux en % (ex. 0,7) ; montants en GNF. L'assiette annuelle sert à chiffrer le manque à gagner (volume annuel pour un taux, nombre d'opérations pour un montant).</p>
+<table><tr><th>Rubrique</th><th>Valeur accordée</th><th>Compte (vide = tous)</th><th>Assiette annuelle estimée</th></tr>
+{% for i in range(1, 7) %}
+<tr><td><select name="product_{{ i }}"><option value="">–</option>{% for p in products %}<option value="{{ p.code }}">{{ p.label }} (CG {{ p.general_value|val(p.unit) }})</option>{% endfor %}</select></td>
+<td><input name="value_{{ i }}"></td><td><input name="account_{{ i }}"></td><td><input name="base_{{ i }}" value="0"></td></tr>
+{% endfor %}</table></div>
+<div class="panel"><label>Observations</label><textarea name="notes"></textarea></div>
+<button type="submit">Enregistrer le mémo</button>
+</form>
+{% endblock %}

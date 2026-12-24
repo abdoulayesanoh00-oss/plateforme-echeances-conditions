@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Retour aux conditions générales</h1>
+<p class="muted">Maintenances à remettre aux conditions générales : mémos échus sans renouvellement approuvé. Liste transmise automatiquement aux Opérations à l'échéance.</p>
+<p><a class="btn" href="/retour-cg/export">Exporter pour les Opérations (Excel)</a></p>
+<table><tr><th>CUST</th><th>Client</th><th>Compte</th><th>Rubrique</th><th>Codes Flexcube</th><th class="n">Actuel</th><th class="n">À maintenir (CG)</th><th>Mémo échu</th><th>Échu le</th></tr>
+{% for r in rows %}<tr><td>{{ r.cust_no }}</td><td>{{ r.client }}</td><td>{{ r.account_no }}</td><td>{{ r.label }}</td><td class="muted">{{ r.flexcube }}</td>
+<td class="n">{{ r.current|val(r.unit) }}</td><td class="n"><b>{{ r.general|val(r.unit) }}</b></td><td>{{ r.memo }}</td><td>{{ r.expired_on|d }}</td></tr>
+{% else %}<tr><td colspan="9" class="muted">Aucune maintenance à remettre aux conditions générales.</td></tr>{% endfor %}</table>
+{% endblock %}

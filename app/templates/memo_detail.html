@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block content %}
+{% set d = m.days_left(today) %}
+<h1>{{ m.doc_type }} {{ m.reference }} <span class="tag {{ m.status.value }}">{{ m.status.value }}</span></h1>
+<p><a href="/clients/{{ m.client.id }}">{{ m.client.name }}</a> · CUST {{ m.client.cust_no }} · {{ m.client.segment.value }}
+ · Chargé de relation : {{ m.client.rm.full_name if m.client.rm else '–' }}</p>
+
+<div class="cards">
+  <div class="card"><div class="k">{{ m.expiry_date|d }}</div><div class="l">Échéance (effet le {{ m.effective_date|d }})</div></div>
+  <div class="card {{ 'alert' if d < 0 or d <= 15 else 'warn' if d <= 60 else 'ok' }}"><div class="k">{{ d }}</div><div class="l">Jours restants</div></div>
+  <div class="card {{ 'ok' if m.pdf_path else 'alert' }}"><div class="k">{{ 'PDF' if m.pdf_path else 'Absent' }}</div><div class="l">Support signé
+    {% if m.pdf_path %}· <a href="/memos/{{ m.id }}/pdf">ouvrir</a>{% endif %}</div></div>
+  <div class="card alert"><div class="k">{{ shortfall|num }}</div><div class="l">Manque à gagner annuel si le mémo échu reste appliqué (GNF)</div></div>
+</div>
+
+<div class="panel">
+<b>Approbateurs :</b> {{ m.approvers or '–' }} · <b>Approuvé le</b> {{ m.approval_date|d }}
+{% if m.previous_memo_id %} · remplace le <a href="/memos/{{ m.previous_memo_id }}">mémo précédent</a>{% endif %}
+{% if m.renewal_condition %}<p><b>Clause de renouvellement :</b> {{ m.renewal_condition }}</p>{% endif %}
+{% if m.notes %}<p class="muted">{{ m.notes }}</p>{% endif %}
+</div>
+
+<h2>Conditions accordées</h2>
+<table><tr><th>Rubrique</th><th>Codes Flexcube</th><th>Compte</th><th class="n">Accordé</th><th class="n">Cond. générales</th><th class="n">Assiette annuelle</th></tr>
+{% for c in m.conditions %}
+<tr><td>{{ c.product.label }}</td><td class="muted">{{ c.product.flexcube_codes }}</td><td>{{ c.account_no or 'Tous les comptes du CUST' }}</td>
+<td class="n"><b>{{ c.approved_value|val(c.product.unit) }}</b></td><td class="n">{{ c.product.general_value|val(c.product.unit) }}</td><td class="n">{{ c.annual_base|num }}</td></tr>
+{% endfor %}</table>
+
+{% if can_edit and m.status.value in ['EN_VIGUEUR','BROUILLON'] %}
+<form class="row panel" method="post" action="/memos/{{ m.id }}/conditions" style="margin-top:10px">
+  <div><label>Rubrique</label><select name="product_code">{% for p in products %}<option value="{{ p.code }}">{{ p.label }}</option>{% endfor %}</select></div>
+  <div><label>Valeur</label><input name="approved_value" required></div>
+  <div><label>Compte (optionnel)</label><input name="account_no"></div>
+  <div><label>Assiette annuelle</label><input name="annual_base" value="0"></div>
+  <button type="submit">Ajouter</button>
+</form>
+{% endif %}
+{% if can_edit and not m.pdf_path %}
+<form class="row panel" method="post" action="/memos/{{ m.id }}/pdf" enctype="multipart/form-data">
+  <div style="flex:1"><label>Joindre le PDF signé</label><input type="file" name="pdf" accept="application/pdf" required></div>
+  <button type="submit">Téléverser</button>
+</form>
+{% endif %}
+
+{% if m.domiciliation_pct is not none %}
+<h2>Engagement de domiciliation : {{ m.domiciliation_pct }} % ({{ m.domiciliation_base or 'assiette non précisée' }})</h2>
+<table><tr><th>Période</th><th class="n">Chiffre d'affaires</th><th class="n">Encaissements commerciaux confiés</th><th class="n">Taux</th><th>Respect</th><th>Saisi par</th></tr>
+{% for ch in checks %}<tr><td>{{ ch.period }}</td><td class="n">{{ ch.turnover|num }}</td><td class="n">{{ ch.flows|num }}</td><td class="n">{{ ch.ratio|round(1) }} %</td>
+<td>{% if ch.compliant %}<span class="tag CONFORME">respecté</span>{% else %}<span class="tag NON_CONFORME">non respecté</span>{% endif %}</td><td>{{ ch.created_by }}</td></tr>
+{% else %}<tr><td colspan="6" class="muted">Aucune mesure : elle est exigée avant toute validation de renouvellement.</td></tr>{% endfor %}</table>
+<form class="row panel" method="post" action="/memos/{{ m.id }}/domiciliation" style="margin-top:10px">
+  <div><label>Période</label><input name="period" placeholder="2025" required></div>
+  <div><label>CA (états financiers)</label><input name="turnover" required></div>
+  <div><label>Encaissements confiés à la banque</label><input name="flows" required></div>
+  <button type="submit">Enregistrer la mesure</button>
+</form>
+<p class="muted">Utiliser les encaissements commerciaux (ventes) et non le total des mouvements créditeurs, qui inclut tirages de découvert et virements intra-groupe.</p>
+{% endif %}
+
+<h2>Renouvellement</h2>
+{% for r in renewals %}<p><a href="/renouvellements/{{ r.id }}">Demande n°{{ r.id }}</a> <span class="tag {{ r.status.value }}">{{ r.status.value }}</span> – {{ r.created_at|d }}</p>{% endfor %}
+{% if m.status.value in ['EN_VIGUEUR','ECHU'] and user.role.value in ['RM','HEAD','ADMIN'] %}
+<form class="panel" method="post" action="/memos/{{ m.id }}/renouveler">
+  <p class="muted">Indiquer les valeurs proposées pour la nouvelle période (laisser vide pour retirer une rubrique).</p>
+  <div class="grid">{% for c in m.conditions %}<div><label>{{ c.product.label }} (actuel {{ c.approved_value|val(c.product.unit) }})</label><input name="new_{{ c.id }}" value="{{ c.approved_value }}"></div>{% endfor %}
+  <div><label>Durée (mois)</label><input name="months" type="number" value="12" min="1" max="36"></div></div>
+  <label style="margin-top:10px">Justification commerciale</label><textarea name="justification" required></textarea>
+  <p><button type="submit">Initier le renouvellement</button></p>
+</form>
+{% endif %}
+{% if m.status.value == 'EN_VIGUEUR' and user.role.value in ['HEAD','CONTROLE','ADMIN'] %}
+<form class="row panel" method="post" action="/memos/{{ m.id }}/annuler">
+  <div style="flex:1"><label>Motif d'annulation</label><input name="motif" required></div><button class="danger" type="submit">Annuler le mémo</button>
+</form>
+{% endif %}
+{% if m.alerts %}<h2>Alertes émises</h2><table><tr><th>Date</th><th>Palier</th><th>Destinataires</th></tr>
+{% for a in m.alerts %}<tr><td>{{ a.created_at|d }}</td><td><span class="tag {{ a.level }}">{{ a.level }}</span></td><td class="muted">{{ a.recipients }}</td></tr>{% endfor %}</table>{% endif %}
+{% endblock %}

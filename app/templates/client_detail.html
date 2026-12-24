@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ c.name }} <span class="muted">CUST {{ c.cust_no }} · {{ c.segment.value }} · {{ c.rm.full_name if c.rm else 'sans chargé de relation' }}</span></h1>
+
+<h2>Comptes rattachés au CUST</h2>
+<table><tr><th>Compte</th><th>Devise</th></tr>
+{% for a in c.accounts %}<tr><td>{{ a.account_no }}</td><td>{{ a.currency }}</td></tr>{% else %}<tr><td colspan="2" class="muted">Aucun compte.</td></tr>{% endfor %}
+</table>
+{% if can_edit %}
+<form class="row panel" method="post" action="/clients/{{ c.id }}/accounts" style="margin-top:10px">
+  <div><label>N° de compte</label><input name="account_no" required></div>
+  <div><label>Devise</label><select name="currency"><option>GNF</option><option>USD</option><option>EUR</option></select></div>
+  <button type="submit">Ajouter le compte</button>
+</form>
+{% endif %}
+
+<h2>Mémos, offres et ADI</h2>
+<table><tr><th>Référence</th><th>Type</th><th>Approuvé le</th><th>Effet</th><th>Échéance</th><th>Statut</th><th>PDF</th><th></th></tr>
+{% for m in c.memos|sort(attribute='expiry_date', reverse=True) %}
+<tr><td>{{ m.reference }}</td><td>{{ m.doc_type }}</td><td>{{ m.approval_date|d }}</td><td>{{ m.effective_date|d }}</td>
+<td>{{ m.expiry_date|d }}</td><td><span class="tag {{ m.status.value }}">{{ m.status.value }}</span></td>
+<td>{{ 'oui' if m.pdf_path else '<b style="color:#c8382e">manquant</b>'|safe }}</td><td><a href="/memos/{{ m.id }}">Ouvrir</a></td></tr>
+{% else %}<tr><td colspan="8" class="muted">Aucun mémo : toute condition particulière maintenue pour ce client serait sans support.</td></tr>{% endfor %}
+</table>
+{% if can_edit %}<p><a class="btn" href="/memos/new?client_id={{ c.id }}">Enregistrer un mémo</a></p>{% endif %}
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="login panel">
+  <h1>Suivi des échéances<br><span class="muted">Conditions particulières de banque</span></h1>
+  <form method="post" action="/login">
+    <input type="hidden" name="next" value="{{ next }}">
+    <label>Identifiant</label><input name="username" autofocus required>
+    <label style="margin-top:10px">Mot de passe</label><input name="password" type="password" required>
+    <p><button type="submit">Se connecter</button></p>
+  </form>
+</div>
+{% endblock %}

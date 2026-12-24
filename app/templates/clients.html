@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Référentiel clients</h1>
+<form class="row panel" method="get">
+  <div style="flex:1"><label>Recherche (nom, CUST ou compte)</label><input name="q" value="{{ q }}"></div>
+  <button type="submit">Rechercher</button>
+</form>
+<table>
+<tr><th>CUST</th><th>Client</th><th>Segment</th><th>Chargé de relation</th><th class="n">Comptes</th><th class="n">Mémos</th><th>Prochaine échéance</th></tr>
+{% for c in clients %}
+{% set active = c.memos|selectattr('status.value','equalto','EN_VIGUEUR')|list %}
+<tr><td>{{ c.cust_no }}</td><td><a href="/clients/{{ c.id }}">{{ c.name }}</a></td><td>{{ c.segment.value }}</td>
+<td>{{ c.rm.full_name if c.rm else '–' }}</td><td class="n">{{ c.accounts|length }}</td><td class="n">{{ c.memos|length }}</td>
+<td>{{ (active|map(attribute='expiry_date')|min)|d if active else '–' }}</td></tr>
+{% else %}<tr><td colspan="7" class="muted">Aucun client.</td></tr>{% endfor %}
+</table>
+
+{% if user.role.value in ['RM','HEAD','CONTROLE','ADMIN'] %}
+<h2>Nouveau client</h2>
+<form class="panel" method="post" action="/clients">
+<div class="grid">
+  <div><label>CUST (9 chiffres)</label><input name="cust_no" required pattern="[0-9]{6,12}"></div>
+  <div><label>Raison sociale</label><input name="name" required></div>
+  <div><label>Segment</label><select name="segment">{% for s in segments %}<option>{{ s.value }}</option>{% endfor %}</select></div>
+  <div><label>Chargé de relation</label><select name="rm_id"><option value="">–</option>{% for r in rms %}<option value="{{ r.id }}">{{ r.full_name }}</option>{% endfor %}</select></div>
+</div>
+<p><button type="submit">Créer</button></p>
+</form>
+{% endif %}
+{% endblock %}

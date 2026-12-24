@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Alertes d'échéance</h1>
+<p class="muted">Traitement quotidien automatique : alertes à J-90, J-60 et J-30 au chargé de relation et au Head du segment ;
+escalade au Contrôle interne à J-15 ; à l'échéance, le mémo passe « ÉCHU » et les Opérations reçoivent la liste de retour aux conditions générales.</p>
+{% if user.role.value in ['CONTROLE','HEAD','ADMIN'] %}
+<form method="post" action="/alertes/executer"><button type="submit">Lancer le contrôle maintenant</button> <a class="btn sec" href="/notifications">Boîte d'envoi</a></form>
+{% endif %}
+<table style="margin-top:12px"><tr><th>Date</th><th>Palier</th><th>Client</th><th>Mémo</th><th class="n">Jours</th><th>Destinataires</th><th></th></tr>
+{% for a in alerts %}
+<tr><td>{{ a.created_at.strftime('%d/%m/%Y %H:%M') }}</td><td><span class="tag {{ a.level }}">{{ a.level }}</span></td>
+<td>{{ a.memo.client.name }}</td><td><a href="/memos/{{ a.memo.id }}">{{ a.memo.reference }}</a></td><td class="n">{{ a.days_left }}</td>
+<td class="muted">{{ a.recipients }}</td>
+<td>{% if not a.acknowledged %}<form class="inline" method="post" action="/alertes/{{ a.id }}/acquitter"><button class="sec">Acquitter</button></form>{% else %}<span class="muted">acquittée</span>{% endif %}</td></tr>
+{% else %}<tr><td colspan="7" class="muted">Aucune alerte.</td></tr>{% endfor %}
+</table>
+{% endblock %}

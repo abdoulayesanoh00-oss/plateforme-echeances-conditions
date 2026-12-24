@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ app_name }}{% endblock %}</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+{% if user %}
+<header>
+  <div class="brand">Échéances CP</div>
+  <nav>
+    {% set p = request.url.path %}
+    <a href="/" class="{{ 'on' if p == '/' }}">Tableau de bord</a>
+    <a href="/memos" class="{{ 'on' if p.startswith('/memos') }}">Échéancier</a>
+    <a href="/clients" class="{{ 'on' if p.startswith('/clients') }}">Référentiel</a>
+    <a href="/renouvellements" class="{{ 'on' if p.startswith('/renouvellements') }}">Renouvellements</a>
+    <a href="/alertes" class="{{ 'on' if p.startswith('/alertes') }}">Alertes</a>
+    <a href="/rapprochement" class="{{ 'on' if p.startswith('/rapprochement') }}">Rapprochement Flexcube</a>
+    <a href="/retour-cg" class="{{ 'on' if p.startswith('/retour-cg') }}">Retour CG</a>
+    <a href="/audit" class="{{ 'on' if p.startswith('/audit') }}">Piste d'audit</a>
+    {% if user.role == Role.ADMIN %}<a href="/admin" class="{{ 'on' if p.startswith('/admin') }}">Administration</a>{% endif %}
+  </nav>
+  <div class="who">{{ user.full_name }} · {{ user.role.value }} · <a href="/logout">Déconnexion</a></div>
+</header>
+{% endif %}
+<main>
+{% for kind, msg in messages %}<div class="msg {{ kind }}">{{ msg }}</div>{% endfor %}
+{% block content %}{% endblock %}
+</main>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Rapprochement du {{ imp.reference_date|d }} <span class="muted">{{ imp.filename }}</span></h1>
+<table style="max-width:760px"><tr><th>Statut</th><th class="n">Maintenances</th><th class="n">Clients</th><th class="n">Manque à gagner annuel (GNF)</th></tr>
+{% for s, v in summary.items() %}<tr><td><a href="?status={{ s }}"><span class="tag {{ s }}">{{ s }}</span></a></td><td class="n">{{ v.lines }}</td><td class="n">{{ v.clients }}</td><td class="n">{{ v.shortfall|num }}</td></tr>{% endfor %}
+</table>
+<p class="row"><a class="btn" href="/rapprochement/{{ imp.id }}/export">Exporter en Excel</a>{% if status %}<a class="btn sec" href="?">Toutes les lignes</a>{% endif %}</p>
+<table><tr><th>CUST</th><th>Client</th><th>Compte</th><th>Code</th><th>Rubrique</th><th class="n">Maintenu</th><th class="n">Attendu</th><th>Effet</th><th>Statut</th><th class="n">Manque à gagner</th><th>Commentaire</th></tr>
+{% for l in lines %}<tr><td>{{ l.cust_no }}</td><td>{{ names.get(l.cust_no, '') }}</td><td>{{ l.account_no }} {{ l.currency }}</td><td>{{ l.raw_code }}</td>
+<td>{{ l.product_code or '–' }}</td><td class="n">{{ l.value }}</td><td class="n">{{ l.expected_value if l.expected_value is not none else '–' }}</td>
+<td>{{ l.eff_date|d }}</td><td><span class="tag {{ l.status.value }}">{{ l.status.value }}</span></td><td class="n">{{ l.shortfall|num }}</td><td class="muted">{{ l.comment }}</td></tr>
+{% endfor %}</table>
+{% endblock %}

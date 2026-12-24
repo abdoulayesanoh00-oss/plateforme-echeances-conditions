@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Piste d'audit</h1>
+<table><tr><th>Date</th><th>Utilisateur</th><th>Objet</th><th>Action</th><th>Détail</th></tr>
+{% for l in logs %}<tr><td>{{ l.at.strftime('%d/%m/%Y %H:%M:%S') }}</td><td>{{ l.user }}</td><td>{{ l.entity }} {{ l.entity_id or '' }}</td><td>{{ l.action }}</td><td class="muted">{{ l.detail }}</td></tr>{% endfor %}
+</table>
+{% endblock %}

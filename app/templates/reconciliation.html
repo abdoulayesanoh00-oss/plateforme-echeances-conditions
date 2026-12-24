@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Rapprochement mémos ↔ maintenances Flexcube</h1>
+{% if user.role.value in ['CONTROLE','OPS_CHECKER','HEAD','ADMIN'] %}
+<form class="panel" method="post" action="/rapprochement" enctype="multipart/form-data">
+  <div class="row">
+    <div style="flex:1"><label>Extraction des maintenances (CSV ou XLSX)</label><input type="file" name="fichier" accept=".csv,.xlsx" required></div>
+    <div><label>Date de référence</label><input type="date" name="reference_date" value="{{ today.isoformat() }}"></div>
+    <button type="submit">Lancer le rapprochement</button>
+  </div>
+  <p class="muted">Colonnes reconnues : CUST_NO, CUST_AC_NO (compte), CCY, UDE_ID ou RULE (code), UDE_VALUE / VALUE, UDE_EFF_DT.
+  Seule la maintenance la plus récente par compte et code est retenue. Exemple : <code>samples/extraction_flexcube_exemple.csv</code>.</p>
+</form>
+{% endif %}
+<table><tr><th>Date</th><th>Fichier</th><th>Importé par</th><th>Référence</th><th class="n">Lignes</th><th></th></tr>
+{% for i in imports %}<tr><td>{{ i.imported_at.strftime('%d/%m/%Y %H:%M') }}</td><td>{{ i.filename }}</td><td>{{ i.imported_by }}</td><td>{{ i.reference_date|d }}</td>
+<td class="n">{{ i.lines|length }}</td><td><a href="/rapprochement/{{ i.id }}">Résultats</a></td></tr>
+{% else %}<tr><td colspan="6" class="muted">Aucun rapprochement.</td></tr>{% endfor %}</table>
+{% endblock %}

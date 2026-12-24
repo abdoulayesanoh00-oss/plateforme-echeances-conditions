@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Renouvellement n°{{ r.id }} – {{ r.memo.client.name }} <span class="tag {{ r.status.value }}">{{ r.status.value }}</span></h1>
+<p>Mémo d'origine : <a href="/memos/{{ r.memo.id }}">{{ r.memo.reference }}</a> (échéance {{ r.memo.expiry_date|d }}) ·
+proposé par {{ r.proposed_by.full_name }} le {{ r.created_at|d }} · durée {{ r.validity_months }} mois
+{% if new_memo %} · nouveau mémo <a href="/memos/{{ new_memo.id }}">{{ new_memo.reference }}</a> ({{ new_memo.status.value }}){% endif %}</p>
+
+<h2>Conditions proposées</h2>
+<table><tr><th>Rubrique</th><th class="n">Actuel</th><th class="n">Proposé</th><th class="n">Cond. générales</th></tr>
+{% for c in r.proposed_conditions %}{% set p = products[c.product_code] %}
+{% set cur = r.memo.conditions|selectattr('product_code','equalto',c.product_code)|first %}
+<tr><td>{{ p.label }}</td><td class="n">{{ cur.approved_value|val(p.unit) if cur else '–' }}</td><td class="n"><b>{{ c.value|val(p.unit) }}</b></td><td class="n">{{ p.general_value|val(p.unit) }}</td></tr>{% endfor %}
+</table>
+<div class="panel"><b>Justification :</b> {{ r.justification }}
+{% if r.profitability_note %}<p><b>Analyse de rentabilité :</b> {{ r.profitability_note }}</p>{% endif %}
+{% if r.memo.domiciliation_pct is not none %}<p><b>Domiciliation :</b> engagement {{ r.memo.domiciliation_pct }} % ·
+ dernière mesure {{ (check.ratio|round(1) ~ ' % (' ~ check.period ~ ')') if check else 'non mesurée' }}</p>{% endif %}
+</div>
+
+{% if actions or can_reject %}
+<form class="panel" method="post" action="/renouvellements/{{ r.id }}/action">
+  {% if 'analyser' in actions %}<label>Analyse de rentabilité (obligatoire)</label><textarea name="profitability_note"></textarea>{% endif %}
+  <label style="margin-top:8px">Commentaire / justification</label><textarea name="comment"></textarea>
+  <p class="row">
+  {% for a in actions %}<button name="action" value="{{ a }}" type="submit">{{ {'analyser':"Valider l'analyse",'valider':'Valider (Head)','approuver':'Approuver (DG)','saisir':'Maintenance saisie dans Flexcube','verifier':'Maintenance vérifiée – clôturer'}[a] }}</button>{% endfor %}
+  {% if can_reject %}<button class="danger" name="action" value="rejeter" type="submit">Rejeter</button>{% endif %}
+  </p>
+</form>
+{% endif %}
+
+<h2>Historique</h2>
+<table><tr><th>Date</th><th>Utilisateur</th><th>Étape</th><th>Commentaire</th></tr>
+{% for l in logs %}<tr><td>{{ l.at.strftime('%d/%m/%Y %H:%M') }}</td><td>{{ l.user }}</td><td>{{ l.action }}</td><td>{{ l.detail }}</td></tr>{% endfor %}</table>
+{% endblock %}

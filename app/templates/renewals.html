@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Workflow de renouvellement</h1>
+<p class="muted">Proposition (RM) → analyse de rentabilité (Finance) → validation (Head) → approbation (DG) → saisie Flexcube (Ops maker) → vérification (Ops checker) → clôture.</p>
+<div class="kanban">
+{% for col in columns %}
+  <div class="col"><h3>{{ col.value }} ({{ reqs|selectattr('status','equalto',col)|list|length }})</h3>
+  {% for r in reqs if r.status == col %}
+    <div class="item"><a href="/renouvellements/{{ r.id }}"><b>{{ r.memo.client.name }}</b></a><br>
+    <span class="muted">n°{{ r.id }} · échéance {{ r.memo.expiry_date|d }}</span></div>
+  {% endfor %}</div>
+{% endfor %}
+</div>
+{% endblock %}

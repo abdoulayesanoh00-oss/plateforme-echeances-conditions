@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Tableau de bord au {{ k.today|d }}</h1>
+<div class="cards">
+  <div class="card ok"><div class="k">{{ k.active }}</div><div class="l">Conditions particulières en vigueur</div></div>
+  <div class="card warn"><div class="k">{{ k.upcoming_count }}</div><div class="l">Échéances à 90 jours</div></div>
+  <div class="card alert"><div class="k">{{ k.expired|length }}</div><div class="l">Mémos échus non renouvelés (retour CG requis)</div></div>
+  <div class="card alert"><div class="k">{{ k.expired_shortfall|num }}</div><div class="l">Manque à gagner annuel estimé si les mémos échus restent appliqués (GNF)</div></div>
+  <div class="card"><div class="k">{{ k.open_renewals }}</div><div class="l">Renouvellements en cours</div></div>
+  <div class="card warn"><div class="k">{{ k.open_alerts }}</div><div class="l">Alertes non acquittées</div></div>
+  <div class="card alert"><div class="k">{{ k.exceptions }}</div><div class="l">Exceptions du dernier rapprochement Flexcube</div></div>
+  <div class="card"><div class="k">{% if k.renewal_rate is not none %}{{ (k.renewal_rate*100)|round|int }} %{% else %}–{% endif %}</div><div class="l">Mémos renouvelés avant échéance (cible 100 %)</div></div>
+</div>
+
+<div class="panel">
+  <h2 style="margin-top:0">Échéances à venir</h2>
+  {% set total = k.upcoming_count or 1 %}
+  <div class="grid">
+  {% for label, n in k.buckets.items() %}
+    <div><label>{{ label }} : {{ n }}</label><div class="bar"><span style="width:{{ (100*n/total)|round }}%"></span></div></div>
+  {% endfor %}
+  </div>
+</div>
+
+<h2>Échéancier à 90 jours</h2>
+<table>
+<tr><th>Échéance</th><th class="n">Jours</th><th>Client</th><th>Segment</th><th>Référence</th><th>Chargé de relation</th><th>Domiciliation</th><th></th></tr>
+{% for m in k.upcoming %}{% set d = m.days_left(k.today) %}
+<tr><td>{{ m.expiry_date|d }}</td><td class="n"><span class="days {{ 'late' if d <= 15 else 'soon' if d <= 30 }}">{{ d }}</span></td>
+<td><a href="/clients/{{ m.client.id }}">{{ m.client.name }}</a><div class="muted">{{ m.client.cust_no }}</div></td>
+<td>{{ m.client.segment.value }}</td><td>{{ m.reference }}</td><td>{{ m.client.rm.full_name if m.client.rm else '–' }}</td>
+<td>{{ (m.domiciliation_pct|string ~ ' %') if m.domiciliation_pct else '–' }}</td>
+<td><a class="btn sec" href="/memos/{{ m.id }}">Ouvrir</a></td></tr>
+{% else %}<tr><td colspan="8" class="muted">Aucune échéance dans les 90 prochains jours.</td></tr>{% endfor %}
+</table>
+
+<h2>Mémos échus – retour aux conditions générales</h2>
+<table>
+<tr><th>Échu le</th><th>Client</th><th>Référence</th><th class="n">Manque à gagner annuel estimé</th><th></th></tr>
+{% for m, sf in k.expired_rows %}
+<tr><td>{{ m.expiry_date|d }}</td><td>{{ m.client.name }} <span class="muted">{{ m.client.cust_no }}</span></td><td>{{ m.reference }}</td>
+<td class="n">{{ sf|num }}</td><td><a class="btn sec" href="/memos/{{ m.id }}">Ouvrir</a></td></tr>
+{% else %}<tr><td colspan="5" class="muted">Aucun mémo échu.</td></tr>{% endfor %}
+</table>
+
+{% if k.last_import %}
+<h2>Dernier rapprochement Flexcube ({{ k.last_import.imported_at|d }})</h2>
+<table><tr><th>Statut</th><th class="n">Maintenances</th><th class="n">Clients</th><th class="n">Manque à gagner annuel (GNF)</th></tr>
+{% for s, v in k.recon.items() %}<tr><td><span class="tag {{ s }}">{{ s }}</span></td><td class="n">{{ v.lines }}</td><td class="n">{{ v.clients }}</td><td class="n">{{ v.shortfall|num }}</td></tr>{% endfor %}
+</table>
+<p><a href="/rapprochement/{{ k.last_import.id }}">Voir le détail</a></p>
+{% endif %}
+{% endblock %}

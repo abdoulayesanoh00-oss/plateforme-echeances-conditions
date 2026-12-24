@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Boîte d'envoi des notifications</h1>
+<p class="muted">Canal EMAIL si le serveur SMTP est configuré ; sinon LOG (message conservé ici uniquement).</p>
+<table><tr><th>Date</th><th>Canal</th><th>Destinataires</th><th>Objet</th></tr>
+{% for n in items %}<tr><td>{{ n.created_at.strftime('%d/%m/%Y %H:%M') }}</td><td>{{ n.channel }}</td><td class="muted">{{ n.to }}</td>
+<td><details><summary>{{ n.subject }}</summary><pre style="white-space:pre-wrap">{{ n.body }}</pre></details></td></tr>{% endfor %}
+</table>
+{% endblock %}

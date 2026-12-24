@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Administration</h1>
+<h2>Utilisateurs</h2>
+<table><tr><th>Identifiant</th><th>Nom</th><th>Rôle</th><th>Segment</th><th>E-mail</th><th>Actif</th><th></th></tr>
+{% for u in users %}<tr><td>{{ u.username }}</td><td>{{ u.full_name }}</td><td>{{ u.role.value }}</td><td>{{ u.segment.value if u.segment else '–' }}</td><td>{{ u.email }}</td>
+<td>{{ 'oui' if u.active else 'non' }}</td><td>{% if u.id != user.id %}<form class="inline" method="post" action="/admin/users/{{ u.id }}/toggle"><button class="sec">{{ 'Désactiver' if u.active else 'Réactiver' }}</button></form>{% endif %}</td></tr>{% endfor %}
+</table>
+<form class="panel" method="post" action="/admin/users" style="margin-top:10px"><div class="grid">
+  <div><label>Identifiant</label><input name="username" required></div><div><label>Nom complet</label><input name="full_name" required></div>
+  <div><label>E-mail</label><input name="email" type="email"></div>
+  <div><label>Rôle</label><select name="role">{% for r in roles %}<option>{{ r.value }}</option>{% endfor %}</select></div>
+  <div><label>Segment</label><select name="segment"><option value="">–</option>{% for s in segments %}<option>{{ s.value }}</option>{% endfor %}</select></div>
+  <div><label>Mot de passe initial (10 car. min.)</label><input name="password" type="password" required minlength="10"></div>
+</div><p><button type="submit">Créer l'utilisateur</button></p></form>
+
+<h2>Catalogue des rubriques et conditions générales</h2>
+<table><tr><th>Code</th><th>Rubrique</th><th>Type</th><th>Condition générale</th><th>Codes Flexcube</th><th></th></tr>
+{% for p in products %}<tr><form method="post" action="/admin/products/{{ p.code }}">
+<td>{{ p.code }}</td><td>{{ p.label }}</td><td>{{ p.value_type.value }}</td>
+<td><input name="general_value" value="{{ p.general_value }}" style="width:120px"> {{ p.unit }}</td>
+<td><input name="flexcube_codes" value="{{ p.flexcube_codes }}"></td><td><button class="sec">Enregistrer</button></td></form></tr>{% endfor %}
+</table>
+{% endblock %}
